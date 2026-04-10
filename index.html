@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bienvenue petit prince</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Nunito Sans"', 'system-ui', 'sans-serif'],
+          },
+          animation: {
+            'float-slow': 'float 6s ease-in-out infinite',
+            'pulse-soft': 'pulseSoft 3s ease-in-out infinite',
+            'shimmer': 'shimmer 2.5s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0) rotate(0deg)' },
+              '50%': { transform: 'translateY(-12px) rotate(2deg)' },
+            },
+            pulseSoft: {
+              '0%, 100%': { opacity: '0.85', transform: 'scale(1)' },
+              '50%': { opacity: '1', transform: 'scale(1.02)' },
+            },
+            shimmer: {
+              '0%': { backgroundPosition: '200% center' },
+              '100%': { backgroundPosition: '-200% center' },
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nunito+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    #intro-overlay {
+      transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1),
+        transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #intro-overlay.is-leaving {
+      opacity: 0;
+      transform: scale(1.05);
+      pointer-events: none;
+    }
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--d, 2s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+    .sparkle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      pointer-events: none;
+    }
+    .sparkle::before,
+    .sparkle::after {
+      content: '';
+      position: absolute;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.95), transparent);
+      border-radius: 2px;
+    }
+    .sparkle::before {
+      width: 100%;
+      height: 2px;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+    }
+    .sparkle::after {
+      width: 2px;
+      height: 100%;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, transparent, rgba(255,255,255,0.95), transparent);
+    }
+    .intro-line {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .intro-line.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .gradient-text {
+      background: linear-gradient(
+        120deg,
+        #fef3c7 0%,
+        #fde68a 25%,
+        #fff 50%,
+        #fde68a 75%,
+        #fef3c7 100%
+      );
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 4s linear infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% center; }
+      100% { background-position: -200% center; }
+    }
+    .card-enter {
+      opacity: 0;
+      transform: translateY(40px) scale(0.96);
+    }
+    .card-enter.is-ready {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s,
+        transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+    }
+    .message-line {
+      opacity: 0;
+      transform: translateX(-12px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .message-line.is-shown {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    /* Anneau lumineux qui tourne autour du portrait */
+    .baby-ring-spin {
+      background: conic-gradient(
+        from 0deg,
+        #fde68a,
+        #fbbf24,
+        #c4b5fd,
+        #a78bfa,
+        #f9a8d4,
+        #fde68a
+      );
+      animation: baby-ring-rotate 14s linear infinite;
+    }
+    @keyframes baby-ring-rotate {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .baby-ring-glow {
+      animation: baby-ring-pulse 3.5s ease-in-out infinite;
+    }
+    @keyframes baby-ring-pulse {
+      0%,
+      100% {
+        opacity: 0.45;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.75;
+        transform: scale(1.04);
+      }
+    }
+    .baby-photo-mask {
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased overflow-x-hidden">
+  <!-- Écran d'introduction -->
+  <div
+    id="intro-overlay"
+    class="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-indigo-950 via-slate-900 to-violet-950"
+    aria-hidden="false"
+  >
+    <canvas id="confetti-canvas" class="z-0"></canvas>
+    <div id="stars-container" class="absolute inset-0 z-[1] overflow-hidden"></div>
+    <div id="sparkles-container" class="absolute inset-0 z-[2] pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-2xl px-6 text-center">
+      <p
+        class="intro-line mb-4 text-sm font-semibold uppercase tracking-[0.35em] text-amber-200/80"
+        data-intro-step="0"
+      >
+        Une étoile de plus
+      </p>
+      <h1
+        class="intro-line font-display text-4xl font-semibold leading-tight text-white sm:text-5xl md:text-6xl"
+        data-intro-step="1"
+      >
+        Bienvenue<br />
+        <span class="gradient-text">Petit Prince DIA</span>
+      </h1>
+      <p
+        class="intro-line mt-8 text-lg italic text-violet-200/90 sm:text-xl"
+        data-intro-step="2"
+      >
+        Le monde s’illumine un peu plus aujourd’hui.
+      </p>
+      <p
+        class="intro-line mt-4 text-base text-slate-300/90 sm:text-lg"
+        data-intro-step="3"
+      >
+        Préparez-vous à découvrir un cœur tout neuf…
+      </p>
+      <button
+        type="button"
+        id="enter-btn"
+        class="intro-line mt-12 inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-500/10 px-8 py-3 text-sm font-semibold uppercase tracking-widest text-amber-100 backdrop-blur-sm transition hover:border-amber-300/70 hover:bg-amber-500/20 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+        data-intro-step="4"
+      >
+        Entrer dans la douceur
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+        </svg>
+      </button>
+    </div>
+    <div class="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 text-xs text-slate-500">
+      ✦ Petites étincelles pour un grand jour ✦
+    </div>
+  </div>
+
+  <!-- Contenu principal -->
+  <main id="main-content" class="relative min-h-screen px-4 py-16 opacity-0 transition-opacity duration-1000">
+    <div class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div class="absolute -left-20 top-20 h-72 w-72 rounded-full bg-violet-600/20 blur-3xl animate-float-slow"></div>
+      <div class="absolute -right-10 bottom-32 h-96 w-96 rounded-full bg-amber-500/10 blur-3xl animate-float-slow" style="animation-delay: -2s;"></div>
+    </div>
+
+    <div class="relative mx-auto max-w-lg">
+      <header class="mb-10 text-center card-enter" id="card-header">
+        <p class="text-sm font-semibold uppercase tracking-[0.3em] text-amber-300/90">Bienvenue au monde</p>
+        <h2 class="mt-2 font-display text-3xl text-white sm:text-4xl">Petit Prince DIA</h2>
+      </header>
+
+      <article
+        class="card-enter overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] shadow-2xl shadow-violet-950/50 backdrop-blur-md"
+        id="card-body"
+      >
+        <div class="relative flex flex-col items-center bg-gradient-to-b from-slate-800 to-slate-900 px-4 pb-2 pt-10">
+          <div class="relative mx-auto w-full max-w-[min(20rem,85vw)]">
+            <!-- Halo doux derrière l’anneau -->
+            <div
+              class="baby-ring-glow pointer-events-none absolute left-1/2 top-1/2 h-[108%] w-[108%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-400/25 blur-2xl"
+              aria-hidden="true"
+            ></div>
+            <!-- Cercle extérieur animé (bordure en mouvement) -->
+            <div class="relative mx-auto aspect-square w-full max-w-[280px] sm:max-w-[300px]">
+              <div
+                class="baby-ring-spin absolute inset-0 rounded-full"
+                aria-hidden="true"
+              ></div>
+              <!-- Photo circulaire au centre (masque l’intérieur du dégradé) -->
+              <div
+                class="baby-photo-mask absolute inset-[5px] z-10 overflow-hidden rounded-full bg-slate-900 sm:inset-[6px]"
+              >
+                <img
+                  id="baby-photo"
+                  src="bebe.jpeg"
+                  alt="Photo du nouveau-né"
+                  class="h-full w-full object-cover transition duration-700 ease-out hover:scale-[1.04]"
+                  loading="lazy"
+                />
+              </div>
+              <!-- Reflet léger sur le bord du cercle -->
+              <div
+                class="pointer-events-none absolute inset-[5px] z-20 rounded-full ring-1 ring-inset ring-white/20 sm:inset-[6px]"
+                aria-hidden="true"
+              ></div>
+            </div>
+          </div>
+          <div
+            id="photo-fallback"
+            class="absolute inset-0 z-30 hidden min-h-[280px] flex-col items-center justify-center gap-3 bg-gradient-to-br from-indigo-900/95 to-violet-950/95 p-8 text-center"
+          >
+            <span class="text-5xl animate-pulse-soft" aria-hidden="true">👶</span>
+            <p class="font-display text-xl text-white/90">Image introuvable</p>
+            <p class="text-sm text-slate-400">
+              Vérifiez que <code class="rounded bg-white/10 px-2 py-0.5">bebe.jpeg</code> est bien à côté de
+              <code class="rounded bg-white/10 px-2 py-0.5">index.html</code>.
+            </p>
+          </div>
+        </div>
+        <div class="space-y-4 px-6 py-8 sm:px-10">
+          <p class="message-line font-display text-2xl italic text-amber-100/95" data-msg="0">
+            Chaque naissance est une promesse de tendresse.
+          </p>
+          <p class="message-line text-slate-300/95 leading-relaxed" data-msg="1">
+            Ce petit garçon vient écrire une nouvelle page dans l’histoire de la famille DIA. Qu’il grandisse entouré de rires, de câlins et de beaux rêves.
+          </p>
+          <p class="message-line text-slate-400/90 text-sm italic" data-msg="2">
+            Toutes nos félicitations aux parents M. & Mme DIA <br> Et bienvenue à toi, Petit Prince DIA
+          </p>
+        </div>
+      </article>
+
+      <footer class="mt-12 text-center card-enter" id="card-footer">
+        <p class="text-xs uppercase tracking-[0.25em] text-slate-500">Fait avec ❤️ par Tonton Aboubacar BANE</p>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const intro = document.getElementById('intro-overlay');
+      const main = document.getElementById('main-content');
+      const enterBtn = document.getElementById('enter-btn');
+      const starsContainer = document.getElementById('stars-container');
+      const sparklesContainer = document.getElementById('sparkles-container');
+      const babyPhoto = document.getElementById('baby-photo');
+      const photoFallback = document.getElementById('photo-fallback');
+
+      /* Étoiles */
+      for (let i = 0; i < 80; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        const size = Math.random() * 2.5 + 1;
+        s.style.width = size + 'px';
+        s.style.height = size + 'px';
+        s.style.left = Math.random() * 100 + '%';
+        s.style.top = Math.random() * 100 + '%';
+        s.style.setProperty('--d', (1.5 + Math.random() * 2.5) + 's');
+        s.style.setProperty('--delay', Math.random() * 3 + 's');
+        starsContainer.appendChild(s);
+      }
+
+      /* Scintillements (croix lumineuses) */
+      for (let i = 0; i < 24; i++) {
+        const sp = document.createElement('div');
+        sp.className = 'sparkle';
+        sp.style.left = Math.random() * 100 + '%';
+        sp.style.top = Math.random() * 100 + '%';
+        sp.style.opacity = String(0.4 + Math.random() * 0.6);
+        sp.style.transform = 'rotate(' + Math.random() * 360 + 'deg) scale(' + (0.6 + Math.random() * 0.8) + ')';
+        sparklesContainer.appendChild(sp);
+      }
+
+      /* Confettis légers sur canvas */
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      let w, h, pieces = [];
+
+      function resizeCanvas() {
+        w = canvas.width = intro.offsetWidth;
+        h = canvas.height = intro.offsetHeight;
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      for (let i = 0; i < 45; i++) {
+        pieces.push({
+          x: Math.random() * w,
+          y: Math.random() * h - h,
+          w: 4 + Math.random() * 6,
+          h: 6 + Math.random() * 10,
+          vy: 0.5 + Math.random() * 1.2,
+          vx: -0.5 + Math.random(),
+          rot: Math.random() * Math.PI * 2,
+          vr: -0.05 + Math.random() * 0.1,
+          hue: 40 + Math.random() * 80,
+        });
+      }
+
+      function drawConfetti() {
+        if (!intro.classList.contains('is-leaving')) {
+          ctx.clearRect(0, 0, w, h);
+          pieces.forEach(function (p) {
+            p.y += p.vy;
+            p.x += p.vx + Math.sin(p.y * 0.02) * 0.3;
+            p.rot += p.vr;
+            if (p.y > h + 20) {
+              p.y = -20;
+              p.x = Math.random() * w;
+            }
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = 'hsla(' + p.hue + ', 70%, 65%, 0.75)';
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+        }
+        requestAnimationFrame(drawConfetti);
+      }
+      drawConfetti();
+
+      /* Séquence d’apparition des lignes d’intro */
+      const lines = document.querySelectorAll('.intro-line');
+      lines.forEach(function (el, i) {
+        setTimeout(function () {
+          el.classList.add('is-visible');
+        }, 200 + i * 420);
+      });
+
+      function showMain() {
+        intro.classList.add('is-leaving');
+        main.classList.remove('opacity-0');
+        main.classList.add('opacity-100');
+        setTimeout(function () {
+          intro.setAttribute('aria-hidden', 'true');
+          intro.style.display = 'none';
+          document.getElementById('card-header').classList.add('is-ready');
+          document.getElementById('card-body').classList.add('is-ready');
+          document.getElementById('card-footer').classList.add('is-ready');
+          staggerMessages();
+        }, 1200);
+      }
+
+      function staggerMessages() {
+        document.querySelectorAll('.message-line').forEach(function (el, i) {
+          setTimeout(function () {
+            el.classList.add('is-shown');
+          }, 400 + i * 280);
+        });
+      }
+
+      enterBtn.addEventListener('click', showMain);
+
+      /* Photo : afficher le fallback si l’image manque */
+      babyPhoto.addEventListener('error', function () {
+        babyPhoto.style.display = 'none';
+        photoFallback.classList.remove('hidden');
+        photoFallback.classList.add('flex');
+      });
+
+      /* Option : démarrage automatique après 12 s si pas de clic */
+      var autoTimer = setTimeout(function () {
+        if (!intro.classList.contains('is-leaving')) {
+          showMain();
+        }
+      }, 12000);
+      enterBtn.addEventListener('click', function () {
+        clearTimeout(autoTimer);
+      });
+    })();
+  </script>
+</body>
+</html>
